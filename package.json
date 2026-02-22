@@ -1,0 +1,12 @@
+{
+  "name": "name-generator",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "npx @tailwindcss/cli -i ./src/input.css -o ./dist/output.css --minify && npx tsc"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.9.3"
+  }
+}

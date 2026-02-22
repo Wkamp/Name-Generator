@@ -1,0 +1,147 @@
+<!doctype html>
+<html
+  class="[scrollbar-gutter:stable] [scrollbar-color:rgb(206_206_206)_rgb(255_255_255)] hover:[scrollbar-color:rgb(176_176_176)_rgb(255_255_255)] dark:[scrollbar-color:rgb(95_99_104)_rgb(32_33_36)] dark:hover:[scrollbar-color:rgb(120_124_128)_rgb(32_33_36)]"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="/dist/output.css" rel="stylesheet" />
+    <link rel="icon" type="image/svg" href="/icons/sigma.svg" />
+    <title>Name Generator</title>
+
+    <script src="/button-vibrate.js"></script>
+    <script src="/theme-toggle.js"></script>
+
+    <script type="module" src="/dist/main.js" defer></script>
+  </head>
+
+  <body
+    class="transition-colors duration-300 bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-gray-200"
+  >
+    <!-- theme toggle -->
+    <button
+      id="theme-toggle"
+      class="fixed top-4 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border bg-gray-200 shadow-md transition-all hover:bg-gray-300 cursor-pointer dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+    >
+      <img id="theme-icon" src="/icons/moon-flipped.svg" />
+    </button>
+
+    <main class="grid place-items-center min-h-screen px-4">
+      <div class="max-w-4xl w-full">
+        <article class="prose lg:prose-xl text-lg mx-auto space-y-8">
+          <header class="text-center mb-8">
+            <div class="hover:opacity-40">
+              <h1
+                class="text-4xl p-4 font-bold underline decoration-blue-600 dark:decoration-blue-300"
+              >
+                Name Generator
+              </h1>
+            </div>
+          </header>
+          <div
+            id="toast-container"
+            class="fixed top-4 left-1/2 transform -translate-x-1/2 flex flex-col gap-2 z-[100] pointer-events-none"
+          ></div>
+
+          <div class="grid grid-cols-3 gap-6 text-center place-items-center">
+            <div class="w-full flex flex-col items-center">
+              <div class="flex flex-col items-center gap-2 w-full mb-4 pt-2">
+                <label class="text-lg font-semibold">Custom Data</label>
+                <button
+                  id="nameUploadButton"
+                  type="button"
+                  ontouchstart="vibrate()"
+                  class="w-full max-w-[200px] p-2 cursor-pointer bg-white text-black rounded-lg shadow-md hover:opacity-60 dark:bg-black dark:text-white border border-gray-300 dark:border-gray-700 transition-all"
+                >
+                  Upload
+                </button>
+                <input
+                  type="file"
+                  id="nameUpload"
+                  accept=".csv"
+                  class="hidden"
+                />
+              </div>
+
+              <h2
+                class="text-3xl font-semibold pt-4 border-t border-gray-200 dark:border-gray-800 w-full mb-4"
+              >
+                Female
+              </h2>
+              <div class="flex justify-center w-full">
+                <ul
+                  id="female-names"
+                  class="list-disc list-outside space-y-2 text-center"
+                ></ul>
+              </div>
+            </div>
+
+            <div class="w-full flex flex-col items-center">
+              <div class="flex flex-col items-center gap-2 w-full mb-4 pt-2">
+                <label for="yearSelector" class="text-lg font-semibold"
+                  >Year</label
+                >
+                <select
+                  id="yearSelector"
+                  class="cursor-pointer w-full h-[46px] text-center max-w-[200px] p-2 rounded-lg shadow bg-white dark:bg-black dark:text-white border border-gray-300 dark:border-gray-700 transition-colors"
+                ></select>
+              </div>
+              <h2
+                class="text-3xl font-semibold pt-4 border-t border-gray-200 dark:border-gray-800 w-full mb-4"
+              >
+                Male
+              </h2>
+              <div class="flex justify-center w-full">
+                <ul
+                  id="male-names"
+                  class="list-disc list-outside space-y-2 text-center"
+                ></ul>
+              </div>
+            </div>
+
+            <div class="w-full flex flex-col items-center">
+              <div class="flex flex-col items-center gap-2 w-full mb-4 pt-2">
+                <label for="orderSelector" class="text-lg font-semibold"
+                  >Max Context</label
+                >
+                <select
+                  id="orderSelector"
+                  class="cursor-pointer w-full text-center h-[46px] max-w-[200px] p-2 rounded-lg shadow bg-white dark:bg-black dark:text-white border border-gray-300 dark:border-gray-700 transition-colors"
+                ></select>
+              </div>
+
+              <h2
+                class="text-3xl font-semibold pt-4 border-t border-gray-200 dark:border-gray-800 w-full mb-4"
+              >
+                Neutral
+              </h2>
+              <div class="flex justify-center w-full">
+                <ul
+                  id="both-names"
+                  class="list-disc list-outside space-y-2 text-center"
+                ></ul>
+              </div>
+            </div>
+
+            <div class="col-span-3 grid place-items-center py-4">
+              <div
+                id="loadingIndicator"
+                class="hidden mb-4 text-blue-600 dark:text-blue-300 animate-pulse font-medium pointer-events-none"
+              >
+                Loading…
+              </div>
+              <button
+                id="generate"
+                type="button"
+                ontouchstart="vibrate()"
+                class="px-8 py-3 cursor-pointer bg-white text-black rounded-lg shadow-md hover:opacity-60 dark:bg-black dark:text-white border border-gray-300 dark:border-gray-700 active:transform active:scale-95 transition-all"
+              >
+                Generate Names
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>
