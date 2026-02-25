@@ -179,8 +179,6 @@ async function main() {
   const defaultYear = "2024";
   yearSelector.value = defaultYear;
 
-  currentGenerator = new NameGenerator();
-
   // tell worker to load default year data
   worker.postMessage({ type: "LOAD", data: defaultYear });
 
@@ -188,10 +186,13 @@ async function main() {
     const { type, data } = evt.data;
     switch (type) {
       case "TRAIN_SUCCESS":
+        let newTrainedGen = new NameGenerator();
+
         // key used for custom dataset in map
         const customKey = "custom";
 
-        updateGeneratorFromBinary(data, customKey, currentGenerator);
+        updateGeneratorFromBinary(data, customKey, newTrainedGen); // load data into new generator
+        currentGenerator = newTrainedGen; // update currentGenerator to reference new
 
         updateYearSelectorToCustom(yearSelector, customKey);
         generateNamesAndUpdateUI(currentGenerator);
@@ -205,7 +206,10 @@ async function main() {
         break;
 
       case "LOAD_SUCCESS":
-        updateGeneratorFromBinary(data, yearSelector.value, currentGenerator);
+        let newLoadedGen = new NameGenerator();
+        updateGeneratorFromBinary(data, yearSelector.value, newLoadedGen);
+
+        currentGenerator = newLoadedGen;
         generateNamesAndUpdateUI(currentGenerator);
 
         break;

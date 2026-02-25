@@ -16,10 +16,10 @@ export class NameGenerator {
 
   contextToRowOffsetIdxs: Map<string, number> = new Map();
   rowOffsets!: Uint32Array;
-  vocabCharIdxs!: Uint8Array; // vocab is limited to 255 uinque chars (end symbol must be included)
+  vocabCharIdxs!: Uint8Array; // vocab is limited to 255 unique chars (end symbol must be included)
 
   // holds all markov order probabilites as a cdf
-  // must be accesed through offset map
+  // must be accesed through offset mapping
   femaleChains!: Uint16Array;
   maleChains!: Uint16Array;
   neutralChains!: Uint16Array;
@@ -249,27 +249,17 @@ export class NameGenerator {
 
     // computes raw frequency chains
     const { fRawFreqs, mRawFreqs } = this.computeChains(femaleNames, maleNames);
-
-    // sum male and female frequencies, to create neutral chains
-    const nRawFreqs = new Uint32Array(fRawFreqs.length);
-    for (let i = 0; i < fRawFreqs.length; i++) {
-      // Direct sum of observations
-      nRawFreqs[i] = fRawFreqs[i] + mRawFreqs[i];
-    }
-
-    this.initMemberChainsAsCDF(fRawFreqs, mRawFreqs, nRawFreqs);
+    this.initMemberChainsAsCDF(fRawFreqs, mRawFreqs);
   }
 
   // converts raw chains, into CDF, and stores in member chains
   initMemberChainsAsCDF(
     rawFemaleChains: Uint32Array,
     rawMaleChains: Uint32Array,
-    rawNeutralChains: Uint32Array,
   ): void {
     const totalElements = rawFemaleChains.length;
     const numRows = this.rowOffsets.length - 1;
 
-    // init member chains
     this.femaleChains = new Uint16Array(totalElements);
     this.maleChains = new Uint16Array(totalElements);
     this.neutralChains = new Uint16Array(totalElements);
@@ -280,36 +270,44 @@ export class NameGenerator {
 
       if (start === end) continue;
 
-      // calculate row totals
+      // gender row totals
       let fSum = 0;
       let mSum = 0;
-      let nSum = 0;
       for (let j = start; j < end; j++) {
         fSum += rawFemaleChains[j];
         mSum += rawMaleChains[j];
-        nSum += rawNeutralChains[j];
       }
 
-      // precalculate weights, to avoid divide by zero checks in loop
       const fWeight = fSum > 0 ? 65535 / fSum : 0;
       const mWeight = mSum > 0 ? 65535 / mSum : 0;
-      const nWeight = nSum > 0 ? 65535 / nSum : 0;
 
-      // calculate cumulative totals
       let fAcc = 0;
       let mAcc = 0;
-      let nAcc = 0;
+      let nAccProbability = 0; // cdf prob
+
       for (let j = start; j < end; j++) {
+        // calculate F/M cdf
         fAcc += rawFemaleChains[j];
         mAcc += rawMaleChains[j];
-        nAcc += rawNeutralChains[j];
-
         this.femaleChains[j] = Math.round(fAcc * fWeight);
         this.maleChains[j] = Math.round(mAcc * mWeight);
-        this.neutralChains[j] = Math.round(nAcc * nWeight);
+
+        const pF = fSum > 0 ? rawFemaleChains[j] / fSum : 0;
+        const pM = mSum > 0 ? rawMaleChains[j] / mSum : 0;
+
+        // calculat neutral prob as average
+        const pNeutral = (pF + pM) / 2;
+
+        nAccProbability += pNeutral;
+
+        // convert from float to uint
+        this.neutralChains[j] = Math.min(
+          65535,
+          Math.round(nAccProbability * 65535),
+        );
       }
 
-      // last element must be highest uint16 value (2^16 - 1)
+      // last idx in cdf must be largest num, i.e. 2^16 - 1
       this.femaleChains[end - 1] = 65535;
       this.maleChains[end - 1] = 65535;
       this.neutralChains[end - 1] = 65535;
