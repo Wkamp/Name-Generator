@@ -19,7 +19,7 @@ unzip names.zip
 ```
 ./save-all-models.sh
 ```
-#### To train indivdually (2024 is the selected default)
+#### To train individually (2024 is the selected default)
 ```
 node save-model.mjs names/yob2024.csv
 ```
