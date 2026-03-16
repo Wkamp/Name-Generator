@@ -13,7 +13,7 @@
   if (!localStorage.getItem("theme")) localStorage.setItem("theme", theme);
 })();
 
-// 🛡️ prevent redeclaration if script runs twice
+// prevent redeclaration if script runs twice
 if (!window.__themeSwitcherLoaded) {
   window.__themeSwitcherLoaded = true;
 
