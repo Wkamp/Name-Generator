@@ -7,15 +7,15 @@ for year in {1880..2024}; do
 
   if [ -f "$FILE" ]; then
     echo "------------------------------------------"
-    echo "🚀 Processing Year: $year"
+    echo "Processing Year: $year"
     node save-model.mjs "$FILE"
   else
-    echo "⚠️  Skipping $year: $FILE not found."
+    echo "Skipping $year: $FILE not found."
   fi
 done
 
 echo "------------------------------------------"
-echo "✅ All years 1880-2024 processed!"
+echo "All years 1880-2024 processed!"
 
 echo "Processing yoball.csv"
 node save-model.mjs "$DATA_DIR/yoball.csv"
